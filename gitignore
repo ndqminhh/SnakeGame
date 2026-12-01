@@ -1,0 +1,17 @@
+# Visual Studio cache and user settings
+.vs/
+*.user
+*.suo
+
+# Build output
+Debug/
+Release/
+x64/
+x86/
+
+# Temporary compiler and linker files
+*.obj
+*.pdb
+*.ilk
+*.ipch
+*.tlog
