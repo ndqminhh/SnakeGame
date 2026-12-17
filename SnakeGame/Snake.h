@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "raylib.h"
@@ -8,12 +9,15 @@ class Snake
 public:
 
     static constexpr int TILE_SIZE = 40;
-    static constexpr int screenWidth = 1000;
-    static constexpr int screenHeight = 720;
-    static constexpr int HUD_HEIGHT = 80;
+    static constexpr int HUD_HEIGHT = 100;
 
-    static constexpr int COLUMNS = screenWidth / TILE_SIZE;
-    static constexpr int ROWS = (screenHeight - HUD_HEIGHT) / TILE_SIZE;
+    // Default board size.
+    int COLUMNS = 25;
+    int ROWS = 16;
+
+    // Window dimensions.
+    int screenWidth = COLUMNS * TILE_SIZE;
+    int screenHeight = ROWS * TILE_SIZE + HUD_HEIGHT;
 
     struct Piece
     {
@@ -30,9 +34,19 @@ public:
 
 private:
 
+    // Core Snake gameplay
     std::vector<Piece> player;
 
     Piece fruit;
+
+    // AI power-up fruit
+    Piece powerUpFruit;
+
+    bool powerUpActive = false;
+
+    float aiTimer = 0.0f;
+
+    static constexpr float AI_DURATION = 10.0f;
 
     Vector2 speed;
     Vector2 nextSpeed;
@@ -46,8 +60,12 @@ private:
     bool gameWon = false;
 
     void HandleInput();
+    void ResizeGrid(int columns, int rows);
     void MoveSnake();
     void SpawnFruit();
+    void SpawnPowerUp();
+    void ActivateAI();
+    void DrawPowerUp();
     void DrawGrid();
 
     bool SamePosition(Vector2 a, Vector2 b);
@@ -58,6 +76,22 @@ private:
     std::vector<Vector2> autoPath;
 
     void BuildAutoPath();
-    bool TryAutoPath(const std::vector<Vector2>& waypoints);
     void DrawAutoPath();
+
+    bool IsCellBlocked(int row, int col);
+    bool FindSafeMove();
+
+    int autoPathCost = 0;
+
+    // Weighted grid and hotzones
+    std::vector<std::vector<int>> cellCosts;
+
+    void InitializeWeightedGrid();
+    void GenerateHotzone(int centerRow, int centerCol);
+    int GetCellCost(int row, int col) const;
+    Color GetCostColor(int cost) const;
+    void DrawCostLegend();
+
+    void StartWeightedDemo();
+    void DrawSnake();
 };
